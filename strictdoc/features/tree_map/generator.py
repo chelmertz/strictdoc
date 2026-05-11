@@ -572,7 +572,7 @@ themselves covered by source files.
 This graph shows which requirements are covered by at least one test.
 A requirement is also considered covered if it has child requirements that are
 themselves covered by tests. A source file is considered a test file if its path
-matches "{str(project_config.tree_map_test_path_pattern)}".
+matches "{project_config.tree_map_test_path_pattern.pattern}".
 
 <ul>
   <li>
