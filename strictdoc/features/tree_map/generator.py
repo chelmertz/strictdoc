@@ -176,11 +176,32 @@ class TreeMapGenerator:
                     has_children_all_covered_with_test
                 )
 
+                # TODO CALLE is this returning paths from project root, always?
                 source_files = traceability_index.get_file_traceability_index().get_requirement_file_links(
                     node_
                 )
                 for source_file_tuple_ in source_files:
-                    if "tests/" in source_file_tuple_[0]:
+                    # TODO CALLE
+                    # uff how to avoid O(N^2) within a recursive function?
+                    # nasty, if the configured patterns are many, or expensive somehow
+
+                    # bad perf: glob all patterns on startup, keep result all in memory (i.e. actual files) in set,
+                    # check for membership
+
+                    # incorrect: only check simple prefix (won't work for _test.go suffix)
+
+                    # bad perf: fnmatch.fnmatch() - still O(N^2)
+
+                    # maybe: list of prefix:tests/ suffix:_test.go
+                    # maybe: list of substrings (for abs-ish project path): tests/
+
+                    # yes: regex for abs-ish project path: (^tests/)|_test\.go which allows for both lists and something simple, and up front regex compilation should make for decent perf
+                    # does regex open some kind of hole? i.e. escaping the "matching" part of things? at construction, we should bail if it's obviously incorrect (this project uses assert)
+                    # .search() allocates, but we don't need the result.. meh
+
+                    if project_config.tree_map_test_path_pattern.search(
+                        source_file_tuple_[0]
+                    ):
                         node_stats.child_nodes_with_links_to_test_files = 1
                     else:
                         node_stats.child_nodes_with_links_to_source_files = 1
@@ -547,11 +568,11 @@ themselves covered by source files.
         parts.append(
             GraphSection(
                 title="Requirements coverage with test",
-                description="""\
+                description=f"""\
 This graph shows which requirements are covered by at least one test.
 A requirement is also considered covered if it has child requirements that are
 themselves covered by tests. A source file is considered a test file if its path
-contains "tests/".
+matches "{str(project_config.tree_map_test_path_pattern)}".
 
 <ul>
   <li>
