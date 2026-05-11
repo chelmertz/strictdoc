@@ -6,4 +6,4 @@ features = [
   "TREE_MAP_SCREEN",
 ]
 
-tree_map_test_path_pattern = "verfication/"
+tree_map_test_path_pattern = "verification/"
